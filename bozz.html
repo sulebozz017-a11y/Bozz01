@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOZZ — Be The Boss</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c518;
+    --gold-dark: #c9a200;
+    --black: #080808;
+    --dark: #111111;
+    --mid: #1e1e1e;
+    --light: #f0f0f0;
+    --accent: #ff3c3c;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--light);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 16px; height: 16px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s, height 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor.grow { width: 40px; height: 40px; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Black Ops One', cursive;
+    font-size: 2rem;
+    color: var(--gold);
+    letter-spacing: 4px;
+    text-shadow: 0 0 30px rgba(245,197,24,0.5);
+  }
+
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: var(--light);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: opacity 0.2s, color 0.2s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 8rem 4rem 4rem;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(245,197,24,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 70%, rgba(255,60,60,0.08) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,197,24,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,197,24,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-content {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(5rem, 15vw, 12rem);
+    line-height: 0.9;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+    color: var(--light);
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+
+  .hero-title span {
+    color: var(--gold);
+    text-shadow: 0 0 60px rgba(245,197,24,0.4), 0 0 120px rgba(245,197,24,0.2);
+    display: block;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    font-weight: 300;
+    color: rgba(240,240,240,0.6);
+    max-width: 500px;
+    margin: 2rem auto;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    padding: 1rem 2.5rem;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 40px rgba(245,197,24,0.4);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--light);
+    border: 1px solid rgba(240,240,240,0.3);
+    padding: 1rem 2.5rem;
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: border-color 0.2s, color 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0.4;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: pulse 2s infinite;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollLine 2s infinite;
+  }
+
+  /* MARQUEE */
+  .marquee-section {
+    overflow: hidden;
+    background: var(--gold);
+    padding: 1rem 0;
+    white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Black Ops One', cursive;
+    font-size: 1rem;
+    color: var(--black);
+    letter-spacing: 3px;
+    padding: 0 3rem;
+  }
+  .marquee-sep { color: var(--black); opacity: 0.3; }
+
+  /* ABOUT / FEATURES */
+  .section {
+    padding: 7rem 4rem;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(245,197,24,0.3);
+    padding: 0.4rem 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    letter-spacing: -1px;
+  }
+
+  .section-title em {
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  /* ABOUT LAYOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-box {
+    aspect-ratio: 4/5;
+    background: var(--mid);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(245,197,24,0.15) 0%, transparent 60%);
+  }
+
+  .about-box-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .big-b {
+    font-family: 'Black Ops One', cursive;
+    font-size: 18rem;
+    color: rgba(245,197,24,0.08);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .about-badge {
+    position: absolute;
+    bottom: -1.5rem;
+    right: -1.5rem;
+    width: 130px; height: 130px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--black);
+    font-weight: 900;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1.4;
+    animation: rotate 20s linear infinite;
+  }
+
+  .about-badge strong { font-size: 2rem; font-family: 'Black Ops One'; letter-spacing: 0; }
+
+  .about-desc {
+    font-size: 1.05rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: rgba(240,240,240,0.6);
+    margin-bottom: 2rem;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .stat {
+    border-top: 1px solid rgba(245,197,24,0.3);
+    padding-top: 1rem;
+  }
+
+  .stat-num {
+    font-family: 'Black Ops One', cursive;
+    font-size: 2.2rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(240,240,240,0.4);
+    margin-top: 0.3rem;
+  }
+
+  /* FEATURES */
+  .features-section {
+    background: var(--dark);
+    padding: 7rem 0;
+  }
+
+  .features-inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 4rem;
+  }
+
+  .features-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 4rem;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .feature-card {
+    background: var(--mid);
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .feature-card:hover { background: #252525; }
+
+  .feature-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .feature-card:hover::after { transform: scaleX(1); }
+
+  .feature-num {
+    font-family: 'Black Ops One', cursive;
+    font-size: 4rem;
+    color: rgba(245,197,24,0.12);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .feature-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: 1.3rem;
+    margin-bottom: 0.8rem;
+    letter-spacing: 1px;
+  }
+
+  .feature-desc {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: rgba(240,240,240,0.5);
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 8rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(245,197,24,0.1) 0%, transparent 70%);
+  }
+
+  .cta-title {
+    font-family: 'Black Ops One', cursive;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.95;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .cta-title span { color: var(--gold); display: block; }
+
+  .cta-desc {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: rgba(240,240,240,0.5);
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-buttons { position: relative; z-index: 1; display: flex; gap: 1rem; justify-content: center; }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    background: var(--dark);
+    padding: 7rem 4rem;
+  }
+
+  .testimonials-inner { max-width: 1300px; margin: 0 auto; }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .testimonial-card {
+    background: var(--mid);
+    padding: 2.5rem;
+    border-left: 3px solid var(--gold);
+    transition: transform 0.3s;
+  }
+  .testimonial-card:hover { transform: translateY(-4px); }
+
+  .testimonial-stars {
+    color: var(--gold);
+    font-size: 1rem;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .testimonial-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(240,240,240,0.7);
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+
+  .testimonial-author {
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .testimonial-role {
+    font-size: 0.75rem;
+    color: rgba(240,240,240,0.35);
+    letter-spacing: 1px;
+    margin-top: 0.2rem;
+  }
+
+  /* FOOTER */
+  footer {
+    background: #050505;
+    padding: 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(245,197,24,0.1);
+  }
+
+  .footer-logo {
+    font-family: 'Black Ops One', cursive;
+    font-size: 2rem;
+    color: var(--gold);
+    letter-spacing: 4px;
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    color: rgba(240,240,240,0.3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a {
+    color: rgba(240,240,240,0.4);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.7; }
+  }
+
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links { display: none; }
+    .section { padding: 5rem 2rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .features-header { flex-direction: column; gap: 1.5rem; align-items: flex-start; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    .cta-buttons { flex-direction: column; align-items: center; }
+    .hero { padding: 8rem 2rem 4rem; }
+    .features-inner, .testimonials-inner { padding: 0 2rem; }
+    .testimonials { padding: 5rem 2rem; }
+    .cta-section { padding: 6rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">BOZZ</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="btn-primary" style="font-size:0.75rem; padding: 0.7rem 1.5rem;">Get Started</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">The #1 Brand For Leaders</p>
+    <h1 class="hero-title">
+      BE THE
+      <span>BOZZ</span>
+    </h1>
+    <p class="hero-subtitle">Dominate your space. Own your game. BOZZ is the brand built for those who lead, not follow.</p>
+    <div class="hero-cta">
+      <a href="#features" class="btn-primary">Explore Now</a>
+      <a href="#about" class="btn-outline">Our Story</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">BOZZ</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">BE THE BOSS</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">LEAD THE PACK</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">OWN YOUR GAME</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">DOMINATE</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">BOZZ</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">BE THE BOSS</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">LEAD THE PACK</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">OWN YOUR GAME</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">DOMINATE</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">BOZZ</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">BE THE BOSS</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">LEAD THE PACK</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">OWN YOUR GAME</span><span class="marquee-sep">✦</span>
+    <span class="marquee-item">DOMINATE</span><span class="marquee-sep">✦</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="about-box">
+          <div class="about-box-inner">
+            <div class="big-b">B</div>
+          </div>
+        </div>
+        <div class="about-badge">
+          <strong>10+</strong>
+          Years Of<br>Excellence
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="section-tag">Our Story</div>
+        <h2 class="section-title">Born To <em>Lead</em>, Built To Win</h2>
+        <p class="about-desc">
+          BOZZ was born from a simple truth: real leaders don't wait for permission. We create products and experiences that empower the bold, the driven, and the unstoppable.
+        </p>
+        <p class="about-desc">
+          From humble beginnings to becoming the go-to brand for those who demand more — BOZZ represents the relentless pursuit of greatness in everything you do.
+        </p>
+        <a href="#features" class="btn-primary">Discover More</a>
+        <div class="about-stats">
+          <div class="stat">
+            <div class="stat-num">50K+</div>
+            <div class="stat-label">Happy Customers</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">120+</div>
+            <div class="stat-label">Countries Reached</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">99%</div>
+            <div class="stat-label">Satisfaction Rate</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="features-inner">
+    <div class="features-header reveal">
+      <div>
+        <div class="section-tag">Why BOZZ</div>
+        <h2 class="section-title">Built For <em>Champions</em></h2>
+      </div>
+      <p style="max-width: 300px; color: rgba(240,240,240,0.4); font-size: 0.9rem; line-height: 1.7;">Everything we build is designed with one goal: to make you unstoppable.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-num">01</div>
+        <div class="feature-icon">👑</div>
+        <div class="feature-title">Premium Quality</div>
+        <p class="feature-desc">Every BOZZ product is crafted to the highest standard. We don't cut corners — because real bosses don't settle for less.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-num">02</div>
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Unmatched Performance</div>
+        <p class="feature-desc">Engineered for speed, power, and precision. BOZZ is built to keep up with your ambitions — no matter how high you aim.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-num">03</div>
+        <div class="feature-icon">🔥</div>
+        <div class="feature-title">Bold Identity</div>
+        <p class="feature-desc">Stand out. Be recognized. The BOZZ brand signals to the world that you're here to lead, not to blend in.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-num">04</div>
+        <div class="feature-icon">🌍</div>
+        <div class="feature-title">Global Community</div>
+        <p class="feature-desc">Join a worldwide movement of go-getters, dreamers, and doers. The BOZZ family is everywhere — and growing fast.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-num">05</div>
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">Trusted & Reliable</div>
+        <p class="feature-desc">Over a decade of trust. Thousands of five-star reviews. When you go BOZZ, you go with confidence.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-num">06</div>
+        <div class="feature-icon">🚀</div>
+        <div class="feature-title">Always Evolving</div>
+        <p class="feature-desc">We never stop improving. BOZZ is on the cutting edge — constantly innovating so you stay one step ahead.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="reviews">
+  <div class="testimonials-inner">
+    <div class="reveal">
+      <div class="section-tag">Testimonials</div>
+      <h2 class="section-title">What The <em>Community</em> Says</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"BOZZ didn't just change my style — it changed my mindset. I walk into every room knowing I'm the one in charge."</p>
+        <div class="testimonial-author">Marcus T.</div>
+        <div class="testimonial-role">Entrepreneur, Lagos</div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"I've tried many brands, but BOZZ hits different. The quality is insane and the vibe is exactly who I am."</p>
+        <div class="testimonial-author">Aisha K.</div>
+        <div class="testimonial-role">Creative Director, Dubai</div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Since going BOZZ, people treat me differently. It's not just a brand — it's a statement. Highly recommend."</p>
+        <div class="testimonial-author">Dayo R.</div>
+        <div class="testimonial-role">CEO, Accra</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="reveal">
+    <h2 class="cta-title">
+      Ready To Be
+      <span>The BOZZ?</span>
+    </h2>
+    <p class="cta-desc">Stop watching from the sidelines. Join thousands of leaders who chose BOZZ and never looked back.</p>
+    <div class="cta-buttons">
+      <a href="#" class="btn-primary">Shop Now</a>
+      <a href="#" class="btn-outline">Contact Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">BOZZ</div>
+  <div class="footer-copy">© 2026 BOZZ. All Rights Reserved.</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Instagram</a>
+    <a href="#">Twitter</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('grow'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('grow'));
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>
